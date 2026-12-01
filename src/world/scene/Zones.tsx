@@ -9,13 +9,15 @@ import { world } from '../store';
 import type { WorldTextures } from '../textures';
 import { BOX, BOX_EDGES, damp, dampColor, palette, PLANE } from './common';
 
-const ASPECT: Record<string, number> = { gru: 1.6, 'imac-advisor': 1318 / 805, 'transaction-coding': 1.6, 'fit-check': 1.6, 'tiny-paws': 1280 / 800 };
-const tex = (id: string, t: WorldTextures): Texture => (id === 'gru' ? t.gru : id === 'imac-advisor' ? t.imac : id === 'transaction-coding' ? t.posters.transactions : id === 'fit-check' ? t.posters.fit : t.tiny[0]);
+const ASPECT: Record<string, number> = { fintree: 1.6, gru: 1.6, 'imac-advisor': 1318 / 805, 'transaction-coding': 1.6, 'fit-check': 1.6, 'tiny-paws': 1280 / 800 };
+const tex = (id: string, t: WorldTextures): Texture => (id === 'fintree' ? t.fintree : id === 'gru' ? t.gru : id === 'imac-advisor' ? t.imac : id === 'transaction-coding' ? t.posters.transactions : id === 'fit-check' ? t.posters.fit : t.tiny[0]);
 
 /* ---------------------------- Systems: projects, and the decisions made in them ---------------------------- */
 
 const NODE_W = 1.45;
-const NODE_X = [-4.4, -2.2, 0, 2.2, 4.4];
+/** One node per project, centred on the zone. */
+const NODE_GAP = 2.0;
+const NODE_X = projects.map((_, i) => (i - (projects.length - 1) / 2) * NODE_GAP);
 
 /**
  * Each project is a node; each engineering decision hangs from the project it was made in. Choosing a decision

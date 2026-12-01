@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { GRU_SCREENS, JOURNEY } from '../../data/artifacts';
+import { FINTREE_SCREENS, GRU_SCREENS, JOURNEY, type PhoneScreen } from '../../data/artifacts';
 import { REST_STEP, STEPS, type DemoId } from '../../mock/flows';
 import { world, useWorld } from '../../world/store';
 
@@ -101,16 +101,17 @@ export function TriagePanel() {
   return <DemoPanel demo="transactions" intro="A bank feed, an Auto-categorise button, and a review lane." />;
 }
 
-export function GruPanel() {
+/** A phone app (GRU, Fintree): its real screens, one at a time. */
+export function PhonePanel({ screens, intro }: { screens: PhoneScreen[]; intro: string }) {
   const focus = useWorld((s) => s.focus);
-  const idx = Math.max(0, GRU_SCREENS.findIndex((s) => s.id === focus));
-  const step = GRU_SCREENS[idx];
+  const idx = Math.max(0, screens.findIndex((s) => s.id === focus));
+  const step = screens[idx];
   const [playing, setPlaying] = useState(false);
-  const go = (i: number) => world.set({ focus: GRU_SCREENS[Math.max(0, Math.min(GRU_SCREENS.length - 1, i))].id });
+  const go = (i: number) => world.set({ focus: screens[Math.max(0, Math.min(screens.length - 1, i))].id });
 
   useEffect(() => {
     if (!playing) return;
-    if (idx >= GRU_SCREENS.length - 1) {
+    if (idx >= screens.length - 1) {
       setPlaying(false);
       return;
     }
@@ -121,7 +122,7 @@ export function GruPanel() {
 
   return (
     <div className="space-y-4">
-      <p className="label">Real captures of the running app on a phone. Names are redacted.</p>
+      <p className="label">{intro}</p>
       <div className="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -137,11 +138,11 @@ export function GruPanel() {
           {playing ? 'Pause' : 'Play from the start'}
         </button>
         <span className="label">
-          Screen {idx + 1} of {GRU_SCREENS.length}
+          Screen {idx + 1} of {screens.length}
         </span>
       </div>
       <ul className="flex flex-wrap gap-2" aria-label="Screens">
-        {GRU_SCREENS.map((s, i) => (
+        {screens.map((s, i) => (
           <li key={s.id}>
             <button
               type="button"
@@ -248,8 +249,10 @@ export function TinyPanel() {
 
 export function InspectionPanel({ projectId }: { projectId: string }) {
   switch (projectId) {
+    case 'fintree':
+      return <PhonePanel key="fintree" screens={FINTREE_SCREENS} intro="Real captures of the running app on an iPhone. The name is redacted and the money figures are made up." />;
     case 'gru':
-      return <GruPanel />;
+      return <PhonePanel key="gru" screens={GRU_SCREENS} intro="Real captures of the running app on a phone, with names redacted. Two screens are placeholders until fresh captures are added." />;
     case 'imac-advisor':
       return <ImacPanel />;
     case 'fit-check':

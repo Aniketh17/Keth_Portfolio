@@ -3,6 +3,7 @@ import { getProjectBySlug, projects } from '../data/projects';
 import type { Project } from '../data/types';
 import { closeProject, projectHref } from '../lib/route';
 import { ExplodedFlow } from './Artifact';
+import { FintreeArchitecture } from './FintreeArchitecture';
 import { GruArchitecture } from './GruArchitecture';
 import { Inspector } from './inspectors/Inspector';
 import { ExternalLink, Screenshot, projectLinks } from './ui';
@@ -127,6 +128,12 @@ function CaseStudy({ project }: { project: Project }) {
         </Block>
       )}
 
+      {project.id === 'fintree' && (
+        <Block n={next()} title="Architecture">
+          <FintreeArchitecture />
+        </Block>
+      )}
+
       {project.diagrams?.map((d) => (
         <Block key={d.title} n={next()} title="Flow">
           <ExplodedFlow diagram={d} />
@@ -146,8 +153,25 @@ function CaseStudy({ project }: { project: Project }) {
         </Block>
       )}
 
+      {project.featureGroups && (
+        <Block n={next()} title="Key features">
+          <div className="grid gap-x-8 gap-y-6 lg:grid-cols-2">
+            {project.featureGroups.map((g) => (
+              <div key={g.title} className="border-t border-line pt-3">
+                <h3 className="font-semibold">{g.title}</h3>
+                <ul className="mt-2 list-disc space-y-1.5 pl-5 text-muted marker:text-soda">
+                  {g.items.map((i) => (
+                    <li key={i}>{i}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Block>
+      )}
+
       {project.decisions && (
-        <Block n={next()} title="Decisions and trade-offs">
+        <Block n={next()} title={project.decisionsTitle ?? 'Decisions and trade-offs'}>
           <dl className="grid gap-x-8 gap-y-5 sm:grid-cols-2">
             {project.decisions.map((d) => (
               <div key={d.title} className="border-t border-line pt-3">
@@ -197,7 +221,7 @@ function CaseStudy({ project }: { project: Project }) {
 
       <nav aria-label="Other projects" className="border-t border-line pt-9">
         <h2 className="label !text-blueberry">Other projects</h2>
-        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {others.map((p) => (
             <li key={p.id}>
               <a href={projectHref(p.slug)} className="surface flex min-h-16 flex-col justify-center p-4 transition-colors hover:bg-white">

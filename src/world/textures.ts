@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useLoader } from '@react-three/fiber';
 import { CanvasTexture, SRGBColorSpace, TextureLoader, type Texture } from 'three';
-import { GRU_SCREENS, JOURNEY } from '../data/artifacts';
+import { FINTREE_SCREENS, GRU_SCREENS, JOURNEY } from '../data/artifacts';
 import { REST_STEP } from '../mock/flows';
 import { readPalette, type Palette } from './palette';
 
@@ -73,6 +73,9 @@ export interface WorldTextures {
   /** GRU: the three-phone poster, then each real phone screen. */
   gru: Texture;
   gruScreens: Texture[];
+  /** Fintree: the three-phone poster, then each real phone screen. */
+  fintree: Texture;
+  fintreeScreens: Texture[];
   tiny: Texture[];
   fitAtlas: Texture;
   txAtlas: Texture;
@@ -89,6 +92,11 @@ export function useWorldTextures(): WorldTextures {
     TextureLoader,
     GRU_SCREENS.map((s) => `${BASE}${s.image}`),
   );
+  const fintree = useLoader(TextureLoader, `${BASE}fintree/poster.webp`);
+  const fintreeScreens = useLoader(
+    TextureLoader,
+    FINTREE_SCREENS.map((s) => `${BASE}${s.image}`),
+  );
   const tiny = useLoader(
     TextureLoader,
     JOURNEY.map((s) => `${BASE}${s.image}`),
@@ -100,11 +108,13 @@ export function useWorldTextures(): WorldTextures {
     prep(imac);
     prep(gru);
     gruScreens.forEach(prep);
+    prep(fintree);
+    fintreeScreens.forEach(prep);
     tiny.forEach(prep);
     prep(fitAtlas);
     prep(txAtlas);
     prep(imacAtlas);
-  }, [imac, gru, gruScreens, tiny, fitAtlas, txAtlas, imacAtlas]);
+  }, [imac, gru, gruScreens, fintree, fintreeScreens, tiny, fitAtlas, txAtlas, imacAtlas]);
   const posters = useMemo(() => {
     const fit = atlasView(fitAtlas);
     const transactions = atlasView(txAtlas);
@@ -112,5 +122,5 @@ export function useWorldTextures(): WorldTextures {
     setAtlasStep(transactions, REST_STEP.transactions);
     return { fit, transactions };
   }, [fitAtlas, txAtlas]);
-  return { imac, gru, gruScreens, tiny, fitAtlas, txAtlas, imacAtlas, posters };
+  return { imac, gru, gruScreens, fintree, fintreeScreens, tiny, fitAtlas, txAtlas, imacAtlas, posters };
 }

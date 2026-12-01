@@ -14,8 +14,10 @@ export interface DecisionRef {
 }
 
 export const DECISIONS: DecisionRef[] = [
-  { id: 'quote-proof', projectId: 'gru', title: 'The model must quote its proof', focusId: 'activity', label: 'See the tracked statuses' },
-  { id: 'suggest-only', projectId: 'gru', title: 'The assistant suggests; I confirm', focusId: 'chat', label: 'See the assistant' },
+  { id: 'one-planner', projectId: 'fintree', title: 'One planner on both sides', focusId: 'capture', label: 'See the Capture sheet' },
+  { id: 'integer-cents', projectId: 'fintree', title: 'Money as integer cents', focusId: 'today', label: 'See safe to spend' },
+  { id: 'grounded-ai', projectId: 'gru', title: 'AI is optional, and never trusted blindly', focusId: 'tailor', label: 'See Tailor CV' },
+  { id: 'free-tier', projectId: 'gru', title: 'Runs at $0 on the free tier', focusId: 'today', label: 'See the morning brief' },
   { id: 'refuse', projectId: 'imac-advisor', title: 'Refuse rather than guess', focusId: 'confidence', label: 'See the confidence badge' },
   { id: 'two-stage', projectId: 'imac-advisor', title: 'Two stages instead of one', focusId: 'sources', label: 'See the reranked sources' },
   { id: 'suggest-review', projectId: 'transaction-coding', title: 'Suggest, then review', focusId: 'step-5', label: 'See the review lane' },

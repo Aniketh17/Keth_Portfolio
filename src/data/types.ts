@@ -46,7 +46,11 @@ export interface Project {
   contribution?: string[];
   approach?: string[];
   decisions?: { title: string; body: string }[];
+  /** Heading for the decisions block. Defaults to "Decisions and trade-offs". */
+  decisionsTitle?: string;
   features?: string[];
+  /** Features in named groups, shown as "Key features" when a flat list would be too long to scan. */
+  featureGroups?: { title: string; items: string[] }[];
   tradeoffs?: string[];
   outcomes?: string[];
   achievements?: string[];

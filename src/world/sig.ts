@@ -1,4 +1,5 @@
 import { DECISIONS } from '../data/decisions';
+import { projects } from '../data/projects';
 import { inspect, selectProject } from './env';
 import { frame, world, type Mood } from './store';
 
@@ -88,7 +89,14 @@ interface Line {
   link?: { label: string; slug: string };
 }
 
-const slugs = ['gru-job-search-assistant', 'imac-immunisation-advisor', 'transaction-coding', 'fit-check', 'tiny-paws'];
+const slugs = projects.map((p) => p.slug);
+/** Projects by id, so lines never depend on the order of the project list. */
+const at = (id: string): number => {
+  const i = projects.findIndex((p) => p.id === id);
+  if (i < 0) throw new Error(`Unknown project: ${id}`);
+  return i;
+};
+const I = { fintree: at('fintree'), gru: at('gru'), imac: at('imac-advisor'), tx: at('transaction-coding'), fit: at('fit-check'), tiny: at('tiny-paws') };
 const open = (i: number, label = 'Open the case study') => ({ label, slug: slugs[i] });
 
 const AI: string[] = [
@@ -201,26 +209,30 @@ const ZONE: Line[] = [
 
 /** Lines about a project, each with a shortcut to its write-up. */
 const PROJECT: Line[] = [
-  { text: 'GRU reads my job mail so I do not have to. It only ever opens the job-related messages.', project: 0, link: open(0), mood: 'happy' },
-  { text: 'When GRU says an application was rejected, it has to quote the sentence that proves it.', project: 0, link: open(0, 'See how it works'), mood: 'think' },
-  { text: 'GRU runs on the Cloudflare free tier. Ten milliseconds of CPU per run, so every call counts.', project: 0, link: open(0), mood: 'think' },
-  { text: 'GRU can suggest. Anything that changes data waits for a confirmation tap.', project: 0, link: open(0), mood: 'idle' },
-  { text: 'The IMAC advisor would rather say "not enough information" than guess.', project: 1, link: open(1), mood: 'think' },
-  { text: 'Every IMAC answer comes with sources you can check.', project: 1, link: open(1, 'See how it works'), mood: 'happy' },
-  { text: 'Retrieve first, rerank second, answer last. That is the IMAC pipeline.', project: 1, link: open(1), mood: 'think' },
-  { text: 'That 88% badge means the sources matched well. It does not promise the answer is right.', project: 1, link: open(1), mood: 'think' },
-  { text: 'Transaction coding: automate the routine, flag the odd, let a person decide.', project: 2, link: open(2), mood: 'happy' },
-  { text: 'A merchant it has never seen gets no suggestion at all. Honest, if humbling.', project: 2, link: open(2), mood: 'idle' },
-  { text: 'In transaction coding, confidence is a band, never a promise.', project: 2, link: open(2, 'See how it works'), mood: 'think' },
-  { text: 'The review lane is where the interesting transactions go.', project: 2, link: open(2), mood: 'happy' },
-  { text: 'Fit Check shows evidence, not a score.', project: 3, link: open(3), mood: 'think' },
-  { text: 'Fit Check asks before it assumes. Revolutionary, apparently.', project: 3, link: open(3), mood: 'happy' },
-  { text: 'It was built independently at a ZEIL hackathon. No team, just a deadline.', project: 3, link: open(3), mood: 'idle' },
-  { text: 'Retrieved is not the same as confirmed. Fit Check keeps them apart.', project: 3, link: open(3, 'See how it works'), mood: 'think' },
-  { text: 'Tiny Paws has a cart, a checkout and a medical vault. All front end.', project: 4, link: open(4), mood: 'happy' },
-  { text: 'The Tiny Paws payment is simulated. No money moves. I checked.', project: 4, link: open(4), mood: 'idle' },
-  { text: 'Tiny Paws saves its cart and vault in your browser. No backend.', project: 4, link: open(4, 'See how it works'), mood: 'think' },
-  { text: 'A prototype that is honest about being a prototype. Tiny Paws.', project: 4, link: open(4), mood: 'happy' },
+  { text: 'Fintree works with no signal. The phone is where the data lives; the server catches up.', project: I.fintree, link: open(I.fintree), mood: 'happy' },
+  { text: 'In Fintree, money is whole cents. No floating point anywhere near a balance.', project: I.fintree, link: open(I.fintree, 'See how it works'), mood: 'think' },
+  { text: 'Phone and server run the same planner in Fintree, so they cannot disagree about a write.', project: I.fintree, link: open(I.fintree), mood: 'think' },
+  { text: 'Fintree reads receipts on the phone. No third-party OCR service involved.', project: I.fintree, link: open(I.fintree), mood: 'idle' },
+  { text: 'GRU finds the jobs, scores them and tracks them. Applying is the one part it leaves to me.', project: I.gru, link: open(I.gru), mood: 'happy' },
+  { text: 'GRU can rewrite a resume bullet, but code throws it out if it invents a number, tool or name.', project: I.gru, link: open(I.gru, 'See how it works'), mood: 'think' },
+  { text: 'GRU runs on the Cloudflare free tier. Ten milliseconds of CPU per run, so every call counts.', project: I.gru, link: open(I.gru), mood: 'think' },
+  { text: 'GRU can suggest. Anything that changes data waits for a confirmation tap.', project: I.gru, link: open(I.gru), mood: 'idle' },
+  { text: 'The IMAC advisor would rather say "not enough information" than guess.', project: I.imac, link: open(I.imac), mood: 'think' },
+  { text: 'Every IMAC answer comes with sources you can check.', project: I.imac, link: open(I.imac, 'See how it works'), mood: 'happy' },
+  { text: 'Retrieve first, rerank second, answer last. That is the IMAC pipeline.', project: I.imac, link: open(I.imac), mood: 'think' },
+  { text: 'That 88% badge means the sources matched well. It does not promise the answer is right.', project: I.imac, link: open(I.imac), mood: 'think' },
+  { text: 'Transaction coding: automate the routine, flag the odd, let a person decide.', project: I.tx, link: open(I.tx), mood: 'happy' },
+  { text: 'A merchant it has never seen gets no suggestion at all. Honest, if humbling.', project: I.tx, link: open(I.tx), mood: 'idle' },
+  { text: 'In transaction coding, confidence is a band, never a promise.', project: I.tx, link: open(I.tx, 'See how it works'), mood: 'think' },
+  { text: 'The review lane is where the interesting transactions go.', project: I.tx, link: open(I.tx), mood: 'happy' },
+  { text: 'Fit Check shows evidence, not a score.', project: I.fit, link: open(I.fit), mood: 'think' },
+  { text: 'Fit Check asks before it assumes. Revolutionary, apparently.', project: I.fit, link: open(I.fit), mood: 'happy' },
+  { text: 'It was built independently at a ZEIL hackathon. No team, just a deadline.', project: I.fit, link: open(I.fit), mood: 'idle' },
+  { text: 'Retrieved is not the same as confirmed. Fit Check keeps them apart.', project: I.fit, link: open(I.fit, 'See how it works'), mood: 'think' },
+  { text: 'Tiny Paws has a cart, a checkout and a medical vault. All front end.', project: I.tiny, link: open(I.tiny), mood: 'happy' },
+  { text: 'The Tiny Paws payment is simulated. No money moves. I checked.', project: I.tiny, link: open(I.tiny), mood: 'idle' },
+  { text: 'Tiny Paws saves its cart and vault in your browser. No backend.', project: I.tiny, link: open(I.tiny, 'See how it works'), mood: 'think' },
+  { text: 'A prototype that is honest about being a prototype. Tiny Paws.', project: I.tiny, link: open(I.tiny), mood: 'happy' },
 ];
 
 /** Project lines that apply wherever you are, so the shortcuts to the write-ups are never out of reach. */
@@ -289,9 +301,9 @@ export function sigPoke(): void {
 }
 
 export const OFFERS = [
-  { label: 'AI work', hint: 'Retrieval, sources, refusal', project: 1 },
-  { label: 'Software engineering', hint: 'A person stays in the loop', project: 2 },
-  { label: 'How I build', hint: 'Decisions and evidence', project: 3 },
+  { label: 'AI work', hint: 'Retrieval, sources, refusal', project: I.imac },
+  { label: 'Software engineering', hint: 'Offline-first, end to end', project: I.fintree },
+  { label: 'How I build', hint: 'Decisions and evidence', project: I.fit },
 ] as const;
 
 /** Take an offer: travel to the project and inspect it (or, without the 3D world, open its write-up). */
@@ -318,8 +330,8 @@ export function sigGo(slug: string): void {
 
 export const ZONE_LINES = [
   "Hello, and welcome. I'm Sig, and I'll keep you company while you look around.",
-  'Five projects, five different problems. Start anywhere.',
-  'Seven decisions. Point at one and I will show you where it came from.',
+  'Six projects, six different problems. Start anywhere.',
+  'Nine decisions. Point at one and I will show you where it came from.',
   'Now the people part. Mostly backend, mostly PostgreSQL, a fair bit of coffee.',
   "That's the end of the road. Email is quicker than poking me, but poking is more fun.",
 ];
@@ -333,7 +345,8 @@ export const SECTION_LINES: Record<string, [string, Mood]> = {
 };
 
 export const PROJECT_LINES = [
-  'A job search that keeps itself up to date, and asks before it changes anything.',
+  'Money, pantry and dinner, in one app that works offline.',
+  'A job search that does the busywork, and leaves the applying to me.',
   'This one would rather say "I don\'t know" than guess.',
   'The boring work, automated. The odd cases, left to humans.',
   'No score. No verdict. Just receipts.',
@@ -341,8 +354,10 @@ export const PROJECT_LINES = [
 ];
 
 const DECISION_LINES: Record<string, string> = {
-  'quote-proof': 'The model has to quote its proof, and the quote is checked.',
-  'suggest-only': 'GRU suggests. I tap to confirm.',
+  'one-planner': 'One planner on the phone and the server. No arguments.',
+  'integer-cents': 'Whole cents only. Floats and money do not mix.',
+  'grounded-ai': 'The AI can suggest. Code checks it against the resume.',
+  'free-tier': 'Ten milliseconds of CPU a run, and it still costs nothing.',
   refuse: 'If sources fall short, it says so instead of guessing.',
   'two-stage': 'Fast recall first, then a slower, sharper rerank.',
   'suggest-review': 'It suggests. A person decides.',
@@ -355,11 +370,11 @@ export function lineForFocus(projectIndex: number, focus: string | null): [strin
   const step = /^step-(\d+)$/.exec(focus);
   if (step) {
     const n = Number(step[1]);
-    if (projectIndex === 1 && n === 6) return ['Sources first, then the answer.', 'think'];
-    if (projectIndex === 1 && n === 11) return ['88% is how well the sources matched. Not how right the answer is.', 'think'];
-    if (projectIndex === 2 && n === 5) return ["Three didn't fit, so they wait for a person.", 'think'];
-    if (projectIndex === 3 && n === 9) return ['Partial evidence means a question, not a guess.', 'think'];
-    if (projectIndex === 3 && n === 11) return ['The unsupported claim stays out.', 'happy'];
+    if (projectIndex === I.imac && n === 6) return ['Sources first, then the answer.', 'think'];
+    if (projectIndex === I.imac && n === 11) return ['88% is how well the sources matched. Not how right the answer is.', 'think'];
+    if (projectIndex === I.tx && n === 5) return ["Three didn't fit, so they wait for a person.", 'think'];
+    if (projectIndex === I.fit && n === 9) return ['Partial evidence means a question, not a guess.', 'think'];
+    if (projectIndex === I.fit && n === 11) return ['The unsupported claim stays out.', 'happy'];
   }
   return null;
 }

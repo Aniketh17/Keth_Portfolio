@@ -4,7 +4,7 @@
  */
 const BOX = 'fill-[var(--paper)] stroke-[var(--blueberry)]';
 
-function Node({ x, y, w, h, title, sub, accent = false }: { x: number; y: number; w: number; h: number; title: string; sub?: string; accent?: boolean }) {
+export function ArchNode({ x, y, w, h, title, sub, accent = false }: { x: number; y: number; w: number; h: number; title: string; sub?: string; accent?: boolean }) {
   return (
     <g>
       <rect x={x} y={y} width={w} height={h} rx={8} className={BOX} strokeWidth={accent ? 2 : 1.25} style={accent ? { fill: 'var(--canvas)' } : undefined} />
@@ -20,6 +20,16 @@ function Node({ x, y, w, h, title, sub, accent = false }: { x: number; y: number
   );
 }
 
+export function ArrowDefs({ id }: { id: string }) {
+  return (
+    <defs>
+      <marker id={id} viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0 0L10 5L0 10z" className="fill-[var(--blueberry)]" />
+      </marker>
+    </defs>
+  );
+}
+
 export function GruArchitecture() {
   const line = { className: 'stroke-[var(--blueberry)]', strokeWidth: 1.5, fill: 'none', markerEnd: 'url(#gru-arrow)' } as const;
   return (
@@ -28,29 +38,30 @@ export function GruArchitecture() {
         <p className="label">Conceptual architecture, from the project brief</p>
         <p className="mt-1 text-lg font-semibold tracking-tight">How the pieces connect</p>
       </figcaption>
-      <svg viewBox="0 0 760 340" role="img" aria-labelledby="gru-arch-t gru-arch-d" className="mt-4 block h-auto w-full">
+      <div className="-mx-1 overflow-x-auto px-1" tabIndex={0} aria-label="Diagram, scrolls sideways on small screens">
+      <svg viewBox="0 0 760 340" role="img" aria-labelledby="gru-arch-t gru-arch-d" className="mt-4 block h-auto w-full min-w-[620px]">
         <title id="gru-arch-t">GRU architecture</title>
         <desc id="gru-arch-d">
-          A phone web app (React PWA) talks to a Cloudflare Worker (Hono API, cron every 5 minutes). The Worker reads and writes a D1 database, reads Gmail
-          through a read-only API, calls Workers AI for chat, speech-to-text and text-to-speech, and sends ntfy alerts.
+          A phone web app (React PWA) talks to a Cloudflare Worker (Hono API, run on a schedule by Cron Triggers). The Worker reads and writes a D1 database,
+          reads job mail through the read-only Gmail API, checks public job feeds from careers systems such as Greenhouse, Lever and Ashby, calls Workers AI
+          for scoring help, chat, speech-to-text and text-to-speech, and sends phone notifications. Large job feeds are fetched by the browser instead.
         </desc>
-        <defs>
-          <marker id="gru-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M0 0L10 5L0 10z" className="fill-[var(--blueberry)]" />
-          </marker>
-        </defs>
-        <Node x={10} y={135} w={170} h={70} title="Phone PWA" sub="React, installable" />
-        <Node x={250} y={115} w={200} h={110} title="Cloudflare Worker" sub="Hono API · cron every 5 min" accent />
-        <Node x={560} y={10} w={190} h={60} title="D1 database" sub="SQLite" />
-        <Node x={560} y={95} w={190} h={60} title="Gmail API" sub="read-only OAuth 2.0" />
-        <Node x={560} y={180} w={190} h={60} title="Workers AI" sub="chat · Whisper · TTS" />
-        <Node x={560} y={265} w={190} h={60} title="ntfy alerts" />
+        <ArrowDefs id="gru-arrow" />
+        <ArchNode x={10} y={135} w={170} h={70} title="Phone PWA" sub="React, installable" />
+        <ArchNode x={250} y={115} w={200} h={110} title="Cloudflare Worker" sub="Hono API · Cron Triggers" accent />
+        <ArchNode x={545} y={8} w={205} h={56} title="D1 database" sub="SQLite, encrypted fields" />
+        <ArchNode x={545} y={74} w={205} h={56} title="Gmail API" sub="read-only, job mail only" />
+        <ArchNode x={545} y={140} w={205} h={56} title="Job feeds" sub="Greenhouse · Lever · Ashby …" />
+        <ArchNode x={545} y={206} w={205} h={56} title="Workers AI" sub="Gemma · Llama · Whisper · Aura" />
+        <ArchNode x={545} y={272} w={205} h={56} title="Phone notifications" />
         <path d="M180 170H248" {...line} />
-        <path d="M450 150C500 150 510 40 558 40" {...line} />
-        <path d="M450 160C500 160 510 125 558 125" {...line} />
-        <path d="M450 180C500 180 510 210 558 210" {...line} />
-        <path d="M450 195C500 195 510 295 558 295" {...line} />
+        <path d="M450 140C500 140 505 36 543 36" {...line} />
+        <path d="M450 152C500 152 505 102 543 102" {...line} />
+        <path d="M450 168H543" {...line} />
+        <path d="M450 184C500 184 505 234 543 234" {...line} />
+        <path d="M450 198C500 198 505 300 543 300" {...line} />
       </svg>
+      </div>
     </figure>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import { MeshBasicMaterial, MeshLambertMaterial, type Texture } from 'three';
-import { GRU_SCREENS, JOURNEY } from '../../data/artifacts';
+import { JOURNEY, type PhoneScreen } from '../../data/artifacts';
 import { DEMO_ASPECT } from '../../mock/flows';
 import { STAGE_ART_W } from '../layout';
 import { world } from '../store';
@@ -43,10 +43,10 @@ export function DemoDetail({ index, atlas, rest }: { index: number; atlas: Textu
   );
 }
 
-/* ---------------------------- GRU: real phone screens, one at a time ---------------------------- */
+/* ---------------------------- Phone apps (GRU, Fintree): real phone screens, one at a time ---------------------------- */
 
 /** One redacted phone capture, swapped as the step changes. Portrait, so it stands in the middle of the stage. */
-export function GruDetail({ index, textures }: { index: number; textures: Texture[] }) {
+export function PhoneDetail({ index, screens, textures }: { index: number; screens: PhoneScreen[]; textures: Texture[] }) {
   const H = (STAGE_ART_W * 1.12) / 1.6;
   const W = H * (640 / 1386);
   const pal = palette();
@@ -55,7 +55,7 @@ export function GruDetail({ index, textures }: { index: number; textures: Textur
   const shown = useRef(-1);
   useFrame(() => {
     const f = fadeOf(inspOf(index));
-    const i = Math.max(0, GRU_SCREENS.findIndex((j) => j.id === world.get().focus));
+    const i = Math.max(0, screens.findIndex((j) => j.id === world.get().focus));
     if (mat.current && shown.current !== i) {
       mat.current.map = textures[i];
       mat.current.needsUpdate = true;

@@ -1,32 +1,32 @@
 import { useEffect, useState } from 'react';
-import { GRU_SCREENS } from '../../data/artifacts';
+import type { PhoneScreen } from '../../data/artifacts';
 import { Stage, useFocus, type InspectorProps } from './shared';
 
 const BASE = import.meta.env.BASE_URL;
 const TAG_STYLE = { implemented: 'bg-canvas !text-blueberry', mock: 'border border-canvas/50 !text-canvas', simulated: 'border border-soda !text-soda' } as const;
 
 /**
- * GRU, as the phone app it is. Every frame is a real capture of the running app on a phone, with names
- * redacted. Same pattern as the Tiny Paws journey, but portrait.
+ * A phone app (GRU, Fintree), as the phone app it is. Every frame is a real capture of the running app on a phone,
+ * with personal details redacted. Same pattern as the Tiny Paws journey, but portrait.
  */
-export function GruInspector(props: InspectorProps) {
+export function PhoneInspector({ screens, title, ...props }: InspectorProps & { screens: PhoneScreen[]; title: string }) {
   const [focus, setFocus] = useFocus(props);
-  const step = GRU_SCREENS.find((s) => s.id === focus) ?? GRU_SCREENS[0];
-  const idx = GRU_SCREENS.indexOf(step);
+  const step = screens.find((s) => s.id === focus) ?? screens[0];
+  const idx = screens.indexOf(step);
   const [playing, setPlaying] = useState(false);
   useEffect(() => {
     if (!playing) return;
-    if (idx >= GRU_SCREENS.length - 1) {
+    if (idx >= screens.length - 1) {
       setPlaying(false);
       return;
     }
-    const t = window.setTimeout(() => setFocus(GRU_SCREENS[idx + 1].id), 2400);
+    const t = window.setTimeout(() => setFocus(screens[idx + 1].id), 2400);
     return () => window.clearTimeout(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [playing, idx]);
 
   return (
-    <Stage title="GRU on a phone" basis="visible">
+    <Stage title={title} basis="visible">
       <div className="mb-3">
         <button
           type="button"
@@ -34,7 +34,7 @@ export function GruInspector(props: InspectorProps) {
           onClick={() => {
             if (playing) setPlaying(false);
             else {
-              setFocus(GRU_SCREENS[0].id);
+              setFocus(screens[0].id);
               setPlaying(true);
             }
           }}
@@ -43,7 +43,7 @@ export function GruInspector(props: InspectorProps) {
         </button>
       </div>
       <div role="tablist" aria-label="Screens" className="flex flex-wrap gap-2">
-        {GRU_SCREENS.map((s, i) => (
+        {screens.map((s, i) => (
           <button
             key={s.id}
             role="tab"
